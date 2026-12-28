@@ -97,12 +97,15 @@ Users can request an introductory call. The system dynamically queries Google Ca
 - **Linting/Formatting**: Prettier, Oxlint
 
 ## 11. Project Structure
-- `/src/whatsapp` - Meta webhook handlers and API service.
-- `/src/conversation` - In-memory state machine for conversation flows.
-- `/src/documents` - Media hashing, processing, and the Reviewer Portal Controller.
+- `/src/whatsapp` - Meta webhook handlers and Cloud API service.
+- `/src/conversation` - Conversation session state machine for user flows.
+- `/src/documents` - Media hashing, versioning, and the Reviewer Portal Controller.
 - `/src/calendar` - Google Calendar API services.
-- `/src/appointments` - Appointment slot logic.
-- `/src/drive` & `/src/sheets` & `/src/slack` - External integrations.
+- `/src/appointments` - Appointment slot availability and booking logic.
+- `/src/drive`, `/src/sheets`, `/src/slack` - External Google Drive, Google Sheets, and Slack integrations.
+- `/src/prisma`, `/src/queue`, `/src/common` - Prisma ORM, queue module, and Google OAuth2/JWT auth helper.
+- `/prisma` - PostgreSQL Prisma schema (`schema.prisma`).
+- `/docs` - Documentation, acceptance test results, delivery status, privacy policy, and screenshots (`docs/screenshots/`).
 
 ## 12. Local Setup
 ```bash
@@ -114,21 +117,30 @@ npx prisma db push
 ```
 
 ## 13. Environment Variables
-Create a `.env` file. **Never commit this.**
-```
-DATABASE_URL=
-PORT=3000
-META_VERIFY_TOKEN=
+Create a `.env` file (see `.env.example`). **Never commit this.**
+```env
+DATABASE_URL="postgresql://postgres:password@localhost:5432/travel_visa_chatbot?schema=public"
 META_ACCESS_TOKEN=
 META_APP_SECRET=
+META_VERIFY_TOKEN=
+META_PHONE_NUMBER_ID=
+META_WABA_ID=
+META_GRAPH_API_VERSION="v25.0"
+REDIS_HOST="127.0.0.1"
+REDIS_PORT="6379"
+
+# Google Integrations (OAuth2 - or optional GOOGLE_CLIENT_EMAIL / GOOGLE_PRIVATE_KEY)
+GOOGLE_CLIENT_ID=
+GOOGLE_CLIENT_SECRET=
+GOOGLE_REFRESH_TOKEN=
 GOOGLE_DRIVE_FOLDER_ID=
-GOOGLE_SHEETS_ID=
+GOOGLE_SHEET_ID=
 GOOGLE_CALENDAR_ID=
+
+# Slack & Reviewer Portal
 SLACK_WEBHOOK_URL=
-REVIEWER_TOKEN=
-REVIEWER_BASE_URL=
-GOOGLE_SERVICE_ACCOUNT_EMAIL=
-GOOGLE_PRIVATE_KEY=
+REVIEWER_TOKEN="your_secure_token_here"
+REVIEWER_BASE_URL="http://localhost:3000"
 ```
 
 ## 14. Running the Application
@@ -155,18 +167,35 @@ npm test
 - **Stale Protection**: Concurrent edits to old versions are blocked safely.
 
 ## 17. Screenshots
-Screenshots of the system in action:
-*(Place your screenshots in the `docs/screenshots/` directory)*
-- `docs/screenshots/whatsapp-main-menu.png`
-- `docs/screenshots/visa-enquiry-flow.png`
-- `docs/screenshots/document-upload.png`
-- `docs/screenshots/document-review-dashboard.png`
-- `docs/screenshots/appointment-booking.png`
-- `docs/screenshots/slack-notification.png`
+
+### 1. WhatsApp Main Menu
+![WhatsApp Main Menu](docs/screenshots/01_whatsapp_menu.png)
+
+### 2. Document Received Confirmation
+![Document Received](docs/screenshots/02_document_received.png)
+
+### 3. Google Drive Persistence
+![Google Drive File](docs/screenshots/03_drive_file.png)
+
+### 4. Google Sheets Tracking
+![Google Sheets Tracking](docs/screenshots/04_sheet_tracking.png)
+
+### 5. Slack Staff Review Alert
+![Slack Review Alert](docs/screenshots/05_slack_review_alert.png)
+
+### 6. Appointment Confirmation
+![Appointment Confirmation](docs/screenshots/06_appointment_confirmation.jpeg)
+
+### 7. Appointment No-Slots Graceful Handling
+![Appointment No Slots](docs/screenshots/07_appointment_no_slots.png)
+
+### 8. Reviewer Portal Dashboard
+![Reviewer Portal](docs/screenshots/08_reviewer_portal.png)
 
 ## 18. Demo
-*A complete video walkthrough of the integration is available on Google Drive:*
-[Insert Google Drive Demo Link Here]
+A complete 5-minute video walkthrough (`demo.mp4`, 1080p) is attached to the `v1.0.0` GitHub Release:
+- **[Watch / Download `demo.mp4` (v1.0.0 Release)](https://github.com/Dhruv17204/travel-visa-whatsapp-chatbot/releases/download/v1.0.0/demo.mp4)**
+- **[View Release Notes](https://github.com/Dhruv17204/travel-visa-whatsapp-chatbot/releases/tag/v1.0.0)**
 
 ## 19. Known MVP Limitations
 - Queueing: API requests execute synchronously. Implementing BullMQ is recommended for scaling.

@@ -33,8 +33,10 @@ All MVP constraints and critical PDF specifications have been successfully deliv
    - Secures actions via environment token injection.
 
 ## Evidence Included
-- `TEST_RESULTS.md` contains comprehensive behavioral checkout.
-- Automated tests output is verified passing.
+- `docs/TEST_RESULTS.md` and `docs/PDF_ACCEPTANCE_TEST_RESULTS.md` contain comprehensive behavioral verification.
+- `docs/screenshots/` contains 8 end-to-end system screenshots embedded in `README.md`.
+- Demo walkthrough video (`demo.mp4`, 1080p, 5m17s) is published in the `v1.0.0` GitHub Release.
+- Automated tests output is verified passing (`npm test`).
 - Verified manual local test cycles using active WhatsApp phone numbers, Google configurations, and Slack webhooks.
 
 ## Known Limitations
